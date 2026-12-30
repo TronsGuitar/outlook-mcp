@@ -24,9 +24,42 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v5
 
+      - name: Check PyPI version and release tag
+        id: pypi
+        run: |
+          python - <<'PY'
+          import os
+          import tomllib
+          import urllib.error
+          import urllib.request
+
+          with open("pyproject.toml", "rb") as project_file:
+              version = tomllib.load(project_file)["project"]["version"]
+
+          if os.environ["GITHUB_EVENT_NAME"] == "release":
+              tag = os.environ["GITHUB_REF_NAME"]
+              if tag != f"v{version}":
+                  raise SystemExit(f"Release tag {tag!r} does not match project version {version!r}")
+
+          url = f"https://pypi.org/pypi/outlook-personal-mcp/{version}/json"
+          try:
+              urllib.request.urlopen(url, timeout=15).close()
+          except urllib.error.HTTPError as error:
+              if error.code != 404:
+                  raise
+              published = "false"
+          else:
+              published = "true"
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"published={published}\n")
+          PY
+
       - name: Build sdist and wheel
+        if: steps.pypi.outputs.published != 'true'
         run: uv build
 
       - name: Publish to PyPI
+        if: steps.pypi.outputs.published != 'true'
         uses: pypa/gh-action-pypi-publish@release/v1
         # No username/password/token: authenticates via OIDC trusted publishing.
