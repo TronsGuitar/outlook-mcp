@@ -2,6 +2,8 @@ name: Publish to PyPI
 
 # Publishes on a new GitHub Release, or manually via "Run workflow".
 on:
+  push:
+    branches: [release/pypi-0.1.2]
   release:
     types: [published]
   workflow_dispatch:
@@ -20,6 +22,8 @@ jobs:
       id-token: write # required for PyPI trusted publishing (OIDC)
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: aa45eeeb87bd8fe1b8c2956e3752e80c5fe6008c
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
