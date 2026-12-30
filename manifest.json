@@ -2,7 +2,7 @@
   "manifest_version": "0.2",
   "name": "outlook-personal-mcp",
   "display_name": "Outlook (Personal) Mail",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Read-only access to a personal Outlook.com mailbox via Microsoft Graph.",
   "long_description": "Search and read a personal Outlook.com / hotmail.com / live.com mailbox. Authenticates through Microsoft's consumer OAuth endpoint so personal Microsoft accounts can sign in. Read-only (Mail.Read); tokens are cached locally and never leave your machine.",
   "author": {

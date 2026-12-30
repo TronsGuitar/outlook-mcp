@@ -1,6 +1,6 @@
 [project]
 name = "outlook-personal-mcp"
-version = "0.1.1"
+version = "0.1.2"
 description = "MCP server giving an LLM read-only access to a personal Outlook.com mailbox via Microsoft Graph."
 readme = "README.md"
 requires-python = ">=3.10"

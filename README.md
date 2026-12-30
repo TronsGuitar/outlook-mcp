@@ -11,19 +11,43 @@ what lets *personal* Microsoft accounts sign in. Most "Microsoft 365" connectors
 registered as work/school-only apps and will reject a personal account — this one is built
 specifically for personal mailboxes.
 
-> **Your data stays local.** The server runs on your machine and caches your OAuth token in
-> `~/.outlook-personal-mcp/token.json` (file permissions `600`). Nothing is sent anywhere except
-> directly to Microsoft Graph.
+> The server caches OAuth tokens locally in `~/.outlook-personal-mcp/token.json`.
+> It queries Microsoft Graph and returns selected content to your MCP client.
 
 ## Tools
 
 | Tool | Description |
 | --- | --- |
-| `search_mail(query, max_results)` | Full-text search across the mailbox. |
+| `search_mail(query, max_results)` | Search email, excluding Sticky Notes. |
 | `list_recent_mail(max_results, unread_only)` | Newest inbox messages. |
 | `get_message(message_id)` | Full content of one message. |
 
 All tools are read-only — the app requests only the `Mail.Read` scope. No send, no delete.
+
+### Sticky Notes privacy in 0.1.2
+
+Outlook.com syncs some Sticky Notes into the mailbox. Mail.Read reaches these items.
+The three mail tools exclude Sticky Notes even when note access is enabled.
+The server checks the MAPI message class and skips unknown types. Direct reads
+check metadata before requesting a body and verify the class again before returning it.
+This is an application filter, not a change to Microsoft permissions.
+
+Leave `OUTLOOK_MCP_ENABLE_NOTES` unset (default false) for email only. To opt in,
+set `OUTLOOK_MCP_ENABLE_NOTES=true` in the MCP server environment and restart it.
+For a PowerShell session, use `$env:OUTLOOK_MCP_ENABLE_NOTES = "true"`.
+Only the value true (case insensitive) enables the following tools.
+
+| Optional tool | Result |
+| --- | --- |
+| `list_notes(max_results)` | Synced Sticky Note IDs and modification times |
+| `search_notes(query, max_results)` | Matching note IDs and modification times |
+| `get_note(note_id)` | Full note body and content type |
+
+Enable only for trusted clients. Full reads return content to your MCP client, including
+any secrets in the note. Set the variable to false and restart to disable all three tools.
+Search examines up to 50 mailbox candidates per call and checks individual IDs, so
+filtered searches can be slower and return fewer matches. Results depend on Graph indexing.
+
 
 ---
 
