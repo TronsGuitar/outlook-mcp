@@ -1,5 +1,8 @@
 # outlook-personal-mcp
 
+> [!IMPORTANT]
+> **Sticky Notes are disabled by default starting with v0.1.2.** The three email tools exclude Sticky Notes, even when you enable the separate notes tools. For email only, leave `OUTLOOK_MCP_ENABLE_NOTES` unset or set it to `"false"`. Restart your MCP client after changing this setting.
+
 A small, self-hosted **MCP server** that gives an LLM (Claude Code, Claude Desktop, or any
 MCP client) **read-only** access to a **personal Outlook.com** mailbox (outlook.com /
 hotmail.com / live.com) through the Microsoft Graph API.
